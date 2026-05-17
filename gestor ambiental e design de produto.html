@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gestor Ambiental no Design de Produtos</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green-deep:   #1a3a2a;
+    --green-mid:    #2d6a4f;
+    --green-bright: #52b788;
+    --green-light:  #b7e4c7;
+    --cream:        #f4f0e6;
+    --sand:         #e8dfc8;
+    --charcoal:     #1c1c1c;
+    --warm-white:   #faf8f3;
+  }
+ 
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+ 
+  html { scroll-behavior: smooth; }
+ 
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--charcoal);
+    color: var(--cream);
+    overflow-x: hidden;
+  }
+ 
+  /* ─── NOISE TEXTURE OVERLAY ─── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 999;
+    opacity: 0.4;
+  }
+ 
+  /* ─── HERO ─── */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    position: relative;
+    overflow: hidden;
+  }
+ 
+  .hero-left {
+    background: var(--green-deep);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 80px 60px 80px 80px;
+    position: relative;
+    z-index: 1;
+  }
+ 
+  .hero-left::after {
+    content: '';
+    position: absolute;
+    right: -40px;
+    top: 0; bottom: 0;
+    width: 80px;
+    background: var(--green-deep);
+    clip-path: polygon(0 0, 0 100%, 100% 50%);
+    z-index: 2;
+  }
+ 
+  .leaf-bg {
+    position: absolute;
+    right: -100px; bottom: -100px;
+    width: 500px; height: 500px;
+    opacity: 0.06;
+    z-index: 0;
+  }
+ 
+  .hero-eyebrow {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--green-bright);
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .hero-eyebrow::before {
+    content: '';
+    display: block;
+    width: 32px; height: 1px;
+    background: var(--green-bright);
+  }
+ 
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(38px, 4vw, 58px);
+    font-weight: 900;
+    line-height: 1.1;
+    color: var(--cream);
+    margin-bottom: 28px;
+    position: relative;
+    z-index: 1;
+  }
+  .hero-title em {
+    font-style: italic;
+    color: var(--green-bright);
+  }
+ 
+  .hero-desc {
+    font-size: 16px;
+    line-height: 1.75;
+    color: var(--green-light);
+    max-width: 420px;
+    position: relative;
+    z-index: 1;
+    margin-bottom: 48px;
+  }
+ 
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(82,183,136,0.15);
+    border: 1px solid rgba(82,183,136,0.3);
+    border-radius: 40px;
+    padding: 10px 20px;
+    font-size: 13px;
+    color: var(--green-bright);
+    width: fit-content;
+    position: relative;
+    z-index: 1;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green-bright); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(0.7)} }
+ 
+  .hero-right {
+    background: var(--charcoal);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 80px 80px 80px 100px;
+    gap: 20px;
+  }
+ 
+  .stat-item {
+    border-left: 2px solid var(--green-mid);
+    padding-left: 20px;
+    opacity: 0;
+    transform: translateX(30px);
+    animation: slideIn 0.6s forwards;
+  }
+  .stat-item:nth-child(1) { animation-delay: 0.2s; }
+  .stat-item:nth-child(2) { animation-delay: 0.4s; }
+  .stat-item:nth-child(3) { animation-delay: 0.6s; }
+  .stat-item:nth-child(4) { animation-delay: 0.8s; }
+ 
+  @keyframes slideIn { to { opacity:1; transform:translateX(0); } }
+ 
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 42px;
+    font-weight: 700;
+    color: var(--green-bright);
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 13px;
+    color: #8a8a8a;
+    margin-top: 4px;
+    line-height: 1.4;
+  }
+ 
+  /* ─── SECTION SHARED ─── */
+  section { padding: 100px 80px; }
+ 
+  .section-tag {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--green-bright);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-tag::before { content:''; width:24px; height:1px; background:var(--green-bright); }
+ 
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 3vw, 44px);
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 60px;
+  }
+ 
+  /* ─── ATUAÇÕES GRID ─── */
+  .atuacoes { background: #111111; }
+ 
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+  }
+ 
+  .card {
+    background: #161616;
+    padding: 40px 32px;
+    position: relative;
+    overflow: hidden;
+    cursor: default;
+    transition: background 0.3s;
+  }
+  .card:hover { background: #1e2e25; }
+  .card::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--green-bright);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s ease;
+  }
+  .card:hover::before { transform: scaleX(1); }
+ 
+  .card-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 64px;
+    font-weight: 900;
+    color: #222;
+    position: absolute;
+    top: 20px; right: 24px;
+    line-height: 1;
+    transition: color 0.3s;
+  }
+  .card:hover .card-num { color: rgba(82,183,136,0.15); }
+ 
+  .card-icon {
+    font-size: 32px;
+    margin-bottom: 20px;
+    display: block;
+  }
+ 
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--cream);
+    margin-bottom: 12px;
+  }
+ 
+  .card-text {
+    font-size: 14px;
+    line-height: 1.7;
+    color: #8a8a8a;
+  }
+ 
+  .card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 20px;
+  }
+  .tag {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border: 1px solid #2d2d2d;
+    border-radius: 20px;
+    color: #666;
+    transition: all 0.2s;
+  }
+  .card:hover .tag { border-color: rgba(82,183,136,0.3); color: var(--green-bright); }
+ 
+  /* ─── CLAREZA SECTION ─── */
+  .clareza {
+    background: var(--green-deep);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+ 
+  .clareza-visual {
+    position: relative;
+  }
+ 
+  .venn {
+    width: 100%;
+    max-width: 400px;
+    margin: 0 auto;
+    display: block;
+  }
+ 
+  .clareza-right .section-title { margin-bottom: 32px; }
+ 
+  .clareza-text {
+    font-size: 15px;
+    line-height: 1.8;
+    color: var(--green-light);
+    margin-bottom: 24px;
+  }
+ 
+  .highlight-box {
+    background: rgba(82,183,136,0.1);
+    border: 1px solid rgba(82,183,136,0.25);
+    border-radius: 12px;
+    padding: 24px 28px;
+    margin-top: 32px;
+  }
+  .highlight-box p {
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--green-light);
+  }
+  .highlight-box strong { color: var(--green-bright); }
+ 
+  /* ─── PODE / NÃO PODE TABLE ─── */
+  .tabela-section { background: #0e0e0e; }
+ 
+  .table-wrapper {
+    border: 1px solid #222;
+    border-radius: 16px;
+    overflow: hidden;
+  }
+ 
+  .table-header {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    background: #161616;
+    padding: 16px 28px;
+    border-bottom: 1px solid #222;
+  }
+  .table-header span {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #555;
+  }
+ 
+  .table-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    padding: 22px 28px;
+    border-bottom: 1px solid #181818;
+    align-items: center;
+    transition: background 0.2s;
+  }
+  .table-row:last-child { border-bottom: none; }
+  .table-row:hover { background: #141414; }
+ 
+  .table-row .atuacao {
+    font-size: 14px;
+    color: var(--cream);
+    line-height: 1.5;
+  }
+  .table-row .atuacao span {
+    display: block;
+    font-size: 12px;
+    color: #555;
+    margin-top: 3px;
+  }
+ 
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-weight: 500;
+  }
+  .badge.sim { background: rgba(82,183,136,0.12); color: var(--green-bright); border: 1px solid rgba(82,183,136,0.25); }
+  .badge.nao { background: rgba(200,80,80,0.1); color: #e07070; border: 1px solid rgba(200,80,80,0.2); }
+  .badge.cond { background: rgba(220,180,60,0.1); color: #d4aa3a; border: 1px solid rgba(220,180,60,0.2); }
+ 
+  /* ─── QUOTE SECTION ─── */
+  .quote-section {
+    background: var(--cream);
+    color: var(--charcoal);
+    text-align: center;
+    padding: 100px 120px;
+  }
+ 
+  blockquote {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(22px, 2.5vw, 36px);
+    font-style: italic;
+    font-weight: 400;
+    line-height: 1.5;
+    color: var(--green-deep);
+    max-width: 800px;
+    margin: 0 auto 32px;
+    position: relative;
+  }
+  blockquote::before {
+    content: '\201C';
+    font-size: 120px;
+    color: var(--green-light);
+    position: absolute;
+    top: -40px; left: -30px;
+    font-style: normal;
+    line-height: 1;
+    z-index: 0;
+  }
+  blockquote p { position: relative; z-index: 1; }
+  .quote-source {
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--green-mid);
+  }
+ 
+  /* ─── FOOTER ─── */
+  footer {
+    background: var(--green-deep);
+    padding: 40px 80px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid rgba(82,183,136,0.15);
+  }
+  footer p { font-size: 13px; color: rgba(183,228,199,0.5); }
+  .footer-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    color: var(--green-bright);
+  }
+ 
+  /* ─── ANIMATIONS ─── */
+  .fade-up {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .fade-up.visible { opacity: 1; transform: translateY(0); }
+ 
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; }
+    .hero-left::after { display: none; }
+    .hero-right { padding: 60px 40px; }
+    .hero-left { padding: 60px 40px; }
+    .cards-grid { grid-template-columns: 1fr; }
+    section { padding: 70px 32px; }
+    .clareza { grid-template-columns: 1fr; padding: 70px 32px; }
+    .quote-section { padding: 70px 32px; }
+    footer { flex-direction: column; gap: 16px; padding: 32px; }
+    .table-header, .table-row { grid-template-columns: 1fr; gap: 8px; }
+  }
+</style>
+</head>
+<body>
+ 
+<!-- ─── HERO ─── -->
+<section class="hero" style="padding:0">
+  <div class="hero-left">
+    <svg class="leaf-bg" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M10 190 C10 190 10 10 190 10 C190 10 190 190 10 190Z" fill="white"/>
+      <path d="M10 190 L190 10" stroke="white" stroke-width="2"/>
+    </svg>
+ 
+    <p class "hero-eyebrow">O Desenvolvimento de uma cultura projetual capaz de 
+enfrentar a transição para 
+a sustentabilidade e promover uma nova geração de produtos e serviços sustentáveis.</p>
+    <h1 class="hero-title">
+      Onde a natureza encontra o <em>projeto</em> </h1>
+    <p class="hero-desc">
+      O gestor ambiental é o profissional que garante que cada produto concebido respeite os limites do planeta atuando no ciclo de vida, nos materiais, nas embalagens e nas certificações que o mercado exige.
+    </p>
+    <div class="hero-badge">
+      <span class="dot"></span>
+      Profissão regulamentada pelo CFF/CFBIO
+    </div>
+  </div>
+ 
+  <div class="hero-right">
+    <div class="stat-item">
+      <div class="stat-num">ACV</div>
+      <div class="stat-label">Análise do Ciclo de Vida: ferramenta central<br>de atuação no design de produtos</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">ISO 14001</div>
+      <div class="stat-label">Norma de gestão ambiental aplicada<br>a processos de design e fabricação</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">ESG</div>
+      <div class="stat-label">Agenda que posiciona o gestor ambiental<br>como estratégico nas empresas de design</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">PNRS</div>
+      <div class="stat-label">Política Nacional de Resíduos Sólidos: <br>exige responsabilidade sobre embalagens</div>
+    </div>
+  </div>
+</section>
+ 
+<!-- ─── ATUAÇÕES ─── -->
+<section class="atuacoes">
+  <p class="section-tag fade-up">Frentes de atuação</p>
+  <h2 class="section-title fade-up">Como o gestor ambiental<br>atua no design de produtos</h2>
+ 
+  <div class="cards-grid">
+ 
+    <div class="card fade-up">
+      <span class="card-num">01</span>
+      <span class="card-icon">♻️</span>
+      <h3 class="card-title">Ecodesign e Ciclo de Vida</h3>
+      <p class="card-text">Aplica a Análise do Ciclo de Vida (ACV) para identificar os pontos de maior impacto ambiental do produto da extração da matéria-prima ao descarte e orienta decisões de projeto para minimizá-los.</p>
+      <div class="card-tags">
+        <span class="tag">ACV</span>
+        <span class="tag">Ecodesign</span>
+        <span class="tag">ISO 14044</span>
+      </div>
+    </div>
+ 
+    <div class="card fade-up">
+      <span class="card-num">02</span>
+      <span class="card-icon">📦</span>
+      <h3 class="card-title">Design de Embalagens</h3>
+      <p class="card-text">Avalia a reciclabilidade, o uso de materiais reciclados e a conformidade com a PNRS. Orienta a substituição de plásticos de uso único e garante que a embalagem atenda às exigências da responsabilidade compartilhada.</p>
+      <div class="card-tags">
+        <span class="tag">PNRS</span>
+        <span class="tag">Reciclagem</span>
+        <span class="tag">Logística reversa</span>
+      </div>
+    </div>
+ 
+    <div class="card fade-up">
+      <span class="card-num">03</span>
+      <span class="card-icon">🌿</span>
+      <h3 class="card-title">Seleção de Materiais</h3>
+      <p class="card-text">Assessora na escolha de matérias-primas de baixo impacto: madeiras certificadas (FSC), bioplásticos, materiais reciclados e substâncias sem compostos orgânicos voláteis (VOCs) prejudiciais à saúde.</p>
+      <div class="card-tags">
+        <span class="tag">FSC</span>
+        <span class="tag">Bioplásticos</span>
+        <span class="tag">VOCs</span>
+      </div>
+    </div>
+ 
+    <div class="card fade-up">
+      <span class="card-num">04</span>
+      <span class="card-icon">🏷️</span>
+      <h3 class="card-title">Certificações Verdes</h3>
+      <p class="card-text">Conduz o processo de obtenção de selos e certificações que valorizam o produto no mercado: Rótulo Ecológico, Rainforest Alliance, LEED (para interiores), e apoia a mensuração da pegada de carbono do produto.</p>
+      <div class="card-tags">
+        <span class="tag">Rótulo Ecológico</span>
+        <span class="tag">Pegada de carbono</span>
+        <span class="tag">B Corp</span>
+      </div>
+    </div>
+ 
+    <div class="card fade-up">
+      <span class="card-num">05</span>
+      <span class="card-icon">📋</span>
+      <h3 class="card-title">Conformidade Legal</h3>
+      <p class="card-text">Garante que o produto esteja em conformidade com a legislação ambiental brasileira e internacional evitando passivos, multas e recolhimentos de produtos que utilizem substâncias proibidas ou embalagens irregulares.</p>
+      <div class="card-tags">
+        <span class="tag">CONAMA</span>
+        <span class="tag">REACH (EU)</span>
+        <span class="tag">ANVISA</span>
+      </div>
+    </div>
+ 
+    <div class="card fade-up">
+      <span class="card-num">06</span>
+      <span class="card-icon">📊</span>
+      <h3 class="card-title">Relatórios ESG e Greenwashing</h3>
+      <p class="card-text">Estrutura os dados ambientais do produto para relatórios ESG e verifica se as afirmações de sustentabilidade da marca são tecnicamente embasadas, protegendo a empresa de acusações de greenwashing.</p>
+      <div class="card-tags">
+        <span class="tag">ESG</span>
+        <span class="tag">GRI</span>
+        <span class="tag">Anti-greenwashing</span>
+      </div>
+    </div>
+ 
+  </div>
+</section>
+ 
+<!-- ─── CLAREZA SOBRE LIMITAÇÕES ─── -->
+<section class="clareza" style="padding:100px 80px">
+  <div class="clareza-visual fade-up">
+    <svg class="venn" viewBox="0 0 400 360" xmlns="http://www.w3.org/2000/svg">
+      <!-- Circle 1: Gestão Ambiental -->
+      <circle cx="155" cy="180" r="140" fill="rgba(45,106,79,0.25)" stroke="#2d6a4f" stroke-width="1.5"/>
+      <!-- Circle 2: Design -->
+      <circle cx="245" cy="180" r="140" fill="rgba(82,183,136,0.15)" stroke="#52b788" stroke-width="1.5"/>
+      <!-- Intersection label -->
+      <text x="200" y="160" text-anchor="middle" fill="#52b788" font-family="Playfair Display, serif" font-size="13" font-weight="700">ZONA DE</text>
+      <text x="200" y="178" text-anchor="middle" fill="#52b788" font-family="Playfair Display, serif" font-size="13" font-weight="700">ATUAÇÃO</text>
+      <text x="200" y="198" text-anchor="middle" fill="rgba(82,183,136,0.7)" font-family="DM Sans, sans-serif" font-size="10">Ecodesign · ACV</text>
+      <text x="200" y="214" text-anchor="middle" fill="rgba(82,183,136,0.7)" font-family="DM Sans, sans-serif" font-size="10">Embalagens · ESG</text>
+      <!-- Left label -->
+      <text x="100" y="165" text-anchor="middle" fill="#b7e4c7" font-family="Playfair Display, serif" font-size="14" font-weight="700">Gestão</text>
+      <text x="100" y="183" text-anchor="middle" fill="#b7e4c7" font-family="Playfair Display, serif" font-size="14" font-weight="700">Ambiental</text>
+      <text x="100" y="205" text-anchor="middle" fill="rgba(183,228,199,0.5)" font-family="DM Sans, sans-serif" font-size="10">Licenciamento</text>
+      <text x="100" y="220" text-anchor="middle" fill="rgba(183,228,199,0.5)" font-family="DM Sans, sans-serif" font-size="10">Legislação · AIA</text>
+      <!-- Right label -->
+      <text x="300" y="165" text-anchor="middle" fill="#b7e4c7" font-family="Playfair Display, serif" font-size="14" font-weight="700">Design de</text>
+      <text x="300" y="183" text-anchor="middle" fill="#b7e4c7" font-family="Playfair Display, serif" font-size="14" font-weight="700">Produtos</text>
+      <text x="300" y="205" text-anchor="middle" fill="rgba(183,228,199,0.5)" font-family="DM Sans, sans-serif" font-size="10">Forma · Função</text>
+      <text x="300" y="220" text-anchor="middle" fill="rgba(183,228,199,0.5)" font-family="DM Sans, sans-serif" font-size="10">Usabilidade · Arte</text>
+    </svg>
+  </div>
+ 
+  <div class="clareza-right fade-up">
+    <p class="section-tag">Clareza profissional</p>
+    <h2 class="section-title">Colaboração,<br>não substituição</h2>
+    <p class="clareza-text">
+      O gestor ambiental <strong style="color:var(--green-bright)">não substitui o designer de produtos</strong>, ele o complementa. Sua graduação o habilita a atuar nas intersecções ambientais do projeto, mas a concepção formal, estética e funcional do produto permanece no domínio do designer.
+    </p>
+    <p class="clareza-text">
+      Para <strong style="color:var(--green-bright)">lecionar</strong> em cursos de Design, é necessária pós-graduação específica na área ou na interface entre gestão ambiental e design. Já para cursos livres, extensões corporativas e capacitações em ecodesign, a atuação é plena e valorizada.
+    </p>
+    <div class="highlight-box">
+      <p>O mercado mais valorizado hoje é justamente o profissional que <strong>fala as duas línguas</strong>: que entende de projeto e de meio ambiente. A interdisciplinaridade é a maior vantagem competitiva do gestor ambiental no século XXI.</p>
+    </div>
+  </div>
+</section>
+ 
+<!-- ─── TABELA ─── -->
+<section class="tabela-section">
+  <p class="section-tag fade-up">Quadro de atuação</p>
+  <h2 class="section-title fade-up">O que o gestor ambiental<br>pode e não pode fazer</h2>
+ 
+  <div class="table-wrapper fade-up">
+    <div class="table-header">
+      <span>Atividade</span>
+      <span>Com graduação</span>
+      <span>Com pós-graduação</span>
+    </div>
+ 
+    <div class="table-row">
+      <div class="atuacao">Assessorar equipes de design em ecodesign e ACV<span>Análise ambiental do ciclo de vida do produto</span></div>
+      <span class="badge sim">✓ Sim</span>
+      <span class="badge sim">✓ Sim</span>
+    </div>
+    <div class="table-row">
+      <div class="atuacao">Elaborar relatórios de sustentabilidade de produtos<span>ESG, pegada de carbono, certificações</span></div>
+      <span class="badge sim">✓ Sim</span>
+      <span class="badge sim">✓ Sim</span>
+    </div>
+    <div class="table-row">
+      <div class="atuacao">Ministrar cursos livres sobre ecodesign e embalagens<span>Capacitações corporativas e extensão</span></div>
+      <span class="badge sim">✓ Sim</span>
+      <span class="badge sim">✓ Sim</span>
+    </div>
+    <div class="table-row">
+      <div class="atuacao">Gerenciar conformidade ambiental de produtos<span>PNRS, CONAMA, legislação de embalagens</span></div>
+      <span class="badge sim">✓ Sim</span>
+      <span class="badge sim">✓ Sim</span>
+    </div>
+    <div class="table-row">
+      <div class="atuacao">Lecionar disciplinas ambientais em cursos de Design<span>Ex.: Ecodesign, Sustentabilidade e Produto</span></div>
+      <span class="badge cond">~ Limitado</span>
+      <span class="badge sim">✓ Sim</span>
+    </div>
+    <div class="table-row">
+      <div class="atuacao">Lecionar disciplinas centrais de Design<span>Ex.: Projeto de Produto, Linguagem Visual</span></div>
+      <span class="badge nao">✗ Não</span>
+      <span class="badge cond">~ Depende da área</span>
+    </div>
+    <div class="table-row">
+      <div class="atuacao">Assinar projetos de design como responsável técnico<span>Autoria formal de projetos gráficos ou de produto</span></div>
+      <span class="badge nao">✗ Não</span>
+      <span class="badge nao">✗ Não</span>
+    </div>
+  </div>
+</section>
+ 
+<!-- ─── QUOTE ─── -->
+<section class="quote-section">
+  <blockquote>
+    <p>O design sustentável não é uma restrição ao projeto — é a mais alta expressão de inteligência projetual. E o gestor ambiental é quem traduz essa inteligência em decisões concretas.</p>
+  </blockquote>
+  <p class="quote-source">Gestão Ambiental aplicada ao Design de Produtos</p>
+</section>
+ 
+<!-- ─── FOOTER ─── -->
+<footer>
+  <div class="footer-logo">Gestão Ambiental × Design</div>
+  <p>Conteúdo elaborado para fins educacionais · Gestão Ambiental no Design de Produtos</p>
+</footer>
+ 
+<script>
+  // Intersection Observer para animações fade-up
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => {
+          entry.target.classList.add('visible');
+        }, 100);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+ 
+  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+</script>
+ 
+</body>
+</html>
